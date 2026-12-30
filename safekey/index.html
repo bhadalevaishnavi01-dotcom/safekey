@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="pageTitle">SafeKey | Digital Emergency Card</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+    --navy: #17324d;
+    --blue: #2878a8;
+    --teal: #1aa69a;
+    --mint: #eaf8f5;
+    --bg: #f3f8fb;
+    --white: #ffffff;
+    --text: #263b4f;
+    --muted: #718295;
+    --line: #dce8ee;
+    --coral: #ef8b78;
+    --shadow: 0 12px 32px rgba(25,65,89,.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+    height: 74px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    box-shadow: 0 3px 18px #17324d0b;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg,var(--blue),var(--teal));
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 24px;
+}
+
+.nav { display: flex; gap: 22px; }
+
+.nav a {
+    color: #536b7e;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.actions { display: flex; gap: 9px; align-items: center; }
+
+.lang-select {
+    width: auto;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid #c9dfe9;
+    background: white;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-weight: 700;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 6px 15px #2878a82b;
+}
+
+.secondary {
+    background: white;
+    color: var(--blue);
+    border: 1px solid #c9dfe9;
+}
+
+.soft { background: var(--mint); color: #137d76; }
+.danger { background: #fff0ed; color: #b64c3b; }
+
+.page { display: none; min-height: calc(100vh - 74px); }
+.page.active { display: block; }
+
+.hero {
+    padding: 65px 7%;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 35px;
+    align-items: center;
+    background: linear-gradient(120deg,#f2f9ff,#e8f8f3);
+}
+
+.eyebrow {
+    display: inline-block;
+    background: #dff2f3;
+    color: #187c83;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+h1 {
+    font-size: clamp(36px,5vw,58px);
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    color: var(--navy);
+    margin: 20px 0;
+}
+
+h1 span { color: var(--teal); }
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.75;
+    color: #617589;
+    max-width: 560px;
+}
+
+.hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 25px; }
+.trust { margin-top: 22px; color: #6c8293; font-size: 13px; }
+
+.hero-art {
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.art-circle {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: #d2efea;
+}
+
+.art-card {
+    position: relative;
+    background: white;
+    border: 1px solid #dce9ed;
+    border-radius: 25px;
+    padding: 25px;
+    width: 260px;
+    box-shadow: var(--shadow);
+    transform: rotate(2deg);
+}
+
+.art-card .badge {
+    background: #e9f7f4;
+    color: #168b7d;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.art-card h3 { color: var(--navy); }
+.art-card p { font-size: 13px; color: var(--muted); }
+.art-symbol { font-size: 40px; color: var(--coral); margin: 12px 0; }
+
+.section { padding: 55px 7%; }
+
+.heading {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 30px;
+}
+
+.heading h2 { color: var(--navy); font-size: 31px; margin: 0 0 10px; }
+.heading p { color: var(--muted); line-height: 1.6; }
+
+.steps, .features {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 17px;
+}
+
+.step, .feature {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 23px;
+    box-shadow: 0 7px 20px #17324d08;
+}
+
+.tileicon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: #e5f3fa;
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    margin-bottom: 14px;
+}
+
+.step h3, .feature h3 { margin: 0 0 8px; color: var(--navy); }
+.step p, .feature p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+.privacy {
+    margin: 0 7% 55px;
+    background: var(--navy);
+    color: white;
+    border-radius: 20px;
+    padding: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.privacy p { color: #d7e6ee; line-height: 1.6; max-width: 700px; }
+
+footer {
+    text-align: center;
+    padding: 23px;
+    background: white;
+    color: #8090a0;
+    font-size: 13px;
+}
+
+.auth { max-width: 470px; margin: 50px auto; padding: 0 18px; }
+
+.panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.panel h2 { margin: 0 0 8px; color: var(--navy); }
+.sub { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0 0 22px; }
+.field { margin: 14px 0; }
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3b5266;
+    margin-bottom: 7px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d4e1e8;
+    border-radius: 9px;
+    background: white;
+    color: var(--text);
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px #1aa69a18;
+}
+
+textarea { min-height: 85px; resize: vertical; }
+.full { width: 100%; margin-top: 9px; }
+.switch { text-align: center; color: var(--muted); font-size: 14px; margin-top: 17px; }
+
+.textbtn {
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font-weight: 700;
+    padding: 0;
+}
+
+.status { font-size: 13px; color: #16866a; margin-top: 12px; min-height: 18px; line-height: 1.5; }
+.status.error { color: #b64c3b; }
+
+.field-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.field-row .btn { padding: 10px 12px; font-size: 12px; white-space: nowrap; }
+.field-status { font-size: 12px; color: #16866a; font-weight: 700; margin-top: 4px; min-height: 16px; }
+
+.dashboard { max-width: 1180px; margin: 32px auto; padding: 0 20px; }
+
+.dashhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.dashhead h1 { font-size: 32px; margin: 0; color: var(--navy); letter-spacing: 0; }
+.dashhead p { color: var(--muted); margin: 7px 0 0; }
+
+.dash-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dashlayout { display: grid; grid-template-columns: 245px 1fr; gap: 22px; }
+
+.sidebar {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 14px;
+    height: max-content;
+    box-shadow: var(--shadow);
+}
+
+.sidebtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #587083;
+    text-align: left;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    margin: 2px 0;
+}
+
+.sidebtn.active { background: #e8f7f4; color: #16877e; }
+.sidebtn:hover { background: #f1f8fa; }
+.dashcontent { min-width: 0; }
+
+.dashpanel {
+    display: none;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+.dashpanel.active { display: block; }
+.paneltitle { margin: 0 0 6px; color: var(--navy); font-size: 24px; }
+.paneldesc { margin: 0 0 23px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.span2 { grid-column: span 2; }
+
+.notice {
+    background: #fff8e9;
+    border: 1px solid #ffe1a9;
+    color: #76551d;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 16px 0;
+}
+
+.filebox {
+    border: 1px dashed #b9d4df;
+    background: #f7fbfd;
+    border-radius: 13px;
+    padding: 18px;
+    margin: 12px 0;
+}
+
+.filelist { font-size: 13px; color: #536b7e; line-height: 1.7; white-space: pre-wrap; }
+
+.qrwrap {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.qrpanel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 17px;
+    text-align: center;
+    width: 100%;
+    background: white;
+}
+
+.qrpanel #dashboardQR {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 210px;
+    margin: 12px 0;
+}
+
+.qr-verify-box {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    background: #f9fcfe;
+}
+
+.qr-verify-box h3 {
+    margin: 0 0 6px;
+    color: var(--navy);
+    font-size: 18px;
+}
+
+.qr-verify-sub {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.verify-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.verify-item {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.verify-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+}
+
+.verify-value {
+    font-size: 13px;
+    color: var(--navy);
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.verify-item.span2 { grid-column: span 2; }
+
+.emergency {
+    background: #fff1ee;
+    border: 1px solid #ffd0c7;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.emergency h3 { color: #b64c3b; margin-top: 0; }
+.emergency p { line-height: 1.6; color: #6d5b5a; }
+.summary-list { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; }
+
+.print-medical-note { display: none; }
+
+@media(max-width:850px) {
+    .nav { display: none; }
+    .hero { grid-template-columns: 1fr; text-align: center; padding: 45px 6%; }
+    .hero p { margin: auto; }
+    .hero-buttons { justify-content: center; }
+    .steps, .features { grid-template-columns: 1fr 1fr; }
+    .dashlayout { grid-template-columns: 1fr; }
+    .sidebar { display: grid; grid-template-columns: 1fr 1fr; }
+    .qrwrap { grid-template-columns: 1fr; }
+    .privacy { display: block; margin: 0 4% 40px; }
+    .privacy button { margin-top: 12px; }
+}
+
+@media(max-width:550px) {
+    .topbar { height: auto; padding: 12px 4%; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 20px; }
+    .actions .btn { padding: 9px 11px; font-size: 12px; }
+    .steps, .features, .formgrid, .verify-grid { grid-template-columns: 1fr; }
+    .span2, .verify-item.span2 { grid-column: span 1; }
+    .sidebar { grid-template-columns: 1fr 1fr; }
+    .dashpanel { padding: 18px; }
+    .section { padding: 42px 6%; }
+    .art-circle { width: 250px; height: 250px; }
+    .art-card { width: 235px; }
+}
+
+@media print {
+    .topbar, .sidebar, .dashhead, footer, .btn, .notice, .field-status { display: none !important; }
+    body, .page, .dashboard, .dashlayout, .dashcontent, .dashpanel.active {
+        display: block !important;
+        background: white !important;
+        box-shadow: none !important;
+        border: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .page:not(.active), .dashpanel:not(.active) { display: none !important; }
+    .qrwrap { display: grid; grid-template-columns: 260px 1fr; gap: 18px; align-items: start; }
+    .qrpanel { margin: 0 auto; border: 1px solid #ccc !important; max-width: 260px; }
+    .qr-verify-box { border: 1px solid #ccc !important; background: white !important; }
+    #dashboardQR canvas, #dashboardQR img { display: block !important; margin: 0 auto; }
+    .print-medical-note { display: block !important; font-size: 11px; color: #3b5266; margin-top: 10px; border-top: 1px solid #dce8ee; padding-top: 8px; }
+
+    body.printing-card .qr-verify-box,
+    body.printing-card .paneltitle,
+    body.printing-card .paneldesc,
+    body.printing-card .emergency { display: none !important; }
+    body.printing-card .qrwrap { display: block !important; }
+    body.printing-card .qrpanel { margin: 0 auto !important; max-width: 300px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">+</div>
+        SafeKey
+    </div>
+
+    <nav class="nav">
+        <a href="#" data-i18n="home" onclick="showPage('home');return false">Home</a>
+        <a href="#how" data-i18n="howItWorks" onclick="showPage('home','#how');return false">How it works</a>
+        <a href="#features" data-i18n="features" onclick="showPage('home','#features');return false">Features</a>
+    </nav>
+
+    <div class="actions" id="headerActions">
+        <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="mr">मराठी (Marathi)</option>
+        </select>
+        <button class="btn secondary" data-i18n="login" onclick="showPage('login')">Log in</button>
+        <button class="btn primary" data-i18n="register" onclick="showPage('register')">Register</button>
+    </div>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+    <div class="hero">
+        <div>
+            <div class="eyebrow" data-i18n="eyebrow">✦ BE PREPARED. STAY CONNECTED.</div>
+            <h1>
+                <span data-i18n="heroTitleMain">Help can start with a simple</span>
+                <span data-i18n="heroTitleAccent">scan.</span>
+            </h1>
+            <p data-i18n="heroDesc">SafeKey is a digital emergency card designed especially for kindergartens, young children, and older adults so responders can quickly find user-approved details when family members are not nearby.</p>
+            <div class="hero-buttons">
+                <button class="btn primary" data-i18n="createSafeKey" onclick="showPage('register')">Create your SafeKey →</button>
+                <button class="btn secondary" data-i18n="alreadyRegistered" onclick="showPage('login')">Already registered? Log in</button>
+            </div>
+            <div class="trust" data-i18n="trustLine">✓ Easy to access &nbsp; ✓ User-controlled details &nbsp; ✓ QR-based</div>
+        </div>
+
+        <div class="hero-art">
+            <div class="art-circle"></div>
+            <div class="art-card">
+                <div class="badge" data-i18n="cardBadge">SAFEKEY • EMERGENCY CARD</div>
+                <div class="art-symbol">✚</div>
+                <h3 data-i18n="cardTitle">Emergency Profile</h3>
+                <p data-i18n="cardDesc">Medical notes and trusted contacts, organized in one place.</p>
+                <div class="badge" data-i18n="qrAccess">▦ QR ACCESS</div>
+            </div>
+        </div>
+    </div>
+
+    <section id="how" class="section">
+        <div class="heading">
+            <h2 data-i18n="howHeading">How SafeKey Works</h2>
+            <p data-i18n="howSub">Three simple steps to create a digital emergency card.</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="tileicon">01</div>
+                <h3 data-i18n="step1Title">Create an Account</h3>
+                <p data-i18n="step1Desc">Register or log in to access your SafeKey dashboard.</p>
+            </div>
+            <div class="step">
+                <div class="tileicon">02</div>
+                <h3 data-i18n="step2Title">Add Information</h3>
+                <p data-i18n="step2Desc">Enter important medical details and trusted emergency contacts.</p>
+            </div>
+            <div class="step">
+                <div class="tileicon">03</div>
+                <h3 data-i18n="step3Title">Generate QR Code</h3>
+                <p data-i18n="step3Desc">Create a QR-based emergency card for quick access.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <div class="heading">
+            <h2 data-i18n="featuresHeading">What SafeKey Includes</h2>
+            <p data-i18n="featuresSub">Important information organized in one simple digital profile.</p>
+        </div>
+        <div class="features">
+            <div class="feature">
+                <div class="tileicon">✚</div>
+                <h3 data-i18n="feat1Title">Medical Information</h3>
+                <p data-i18n="feat1Desc">Record medical conditions, allergies and medication notes.</p>
+            </div>
+            <div class="feature">
+                <div class="tileicon">☎</div>
+                <h3 data-i18n="feat2Title">Emergency Contacts</h3>
+                <p data-i18n="feat2Desc">Keep trusted contact details together in one place.</p>
+            </div>
+            <div class="feature">
+                <div class="tileicon">▦</div>
+                <h3 data-i18n="feat3Title">QR Emergency Card</h3>
+                <p data-i18n="feat3Desc">Use a QR code as a quick entry point to the emergency profile.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="who-its-for" class="section">
+        <div class="heading">
+            <h2 data-i18n="whoHeading">Built for Kindergartens &amp; Older Adults</h2>
+            <p data-i18n="whoSub">SafeKey is made to keep essential, user-approved emergency details ready when young children or older adults cannot explain them in a stressful moment.</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="tileicon">🧒</div>
+                <h3 data-i18n="kidsTitle">Kindergartens &amp; Young Kids</h3>
+                <p data-i18n="kidsDesc">Helps teachers and caregivers check allergies, authorized pickup notes, and parent phone numbers right away.</p>
+            </div>
+            <div class="step">
+                <div class="tileicon">👵</div>
+                <h3 data-i18n="olderTitle">Older Adults &amp; Seniors</h3>
+                <p data-i18n="olderDesc">Keeps blood group, medications, mobility or memory support notes, and doctor contacts easy to scan.</p>
+            </div>
+            <div class="step">
+                <div class="tileicon">▦</div>
+                <h3 data-i18n="purposeTitle">Fast Responder Access</h3>
+                <p data-i18n="purposeDesc">One QR card points responders to the latest saved profile without reprinting the card after edits.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="privacy">
+        <div>
+            <h2 data-i18n="privacyTitle">Your information matters.</h2>
+            <p data-i18n="privacyDesc">SafeKey is designed around user-controlled information for kindergarteners and older people. Only share details you choose and have permission to use.</p>
+        </div>
+        <button class="btn secondary" data-i18n="getStarted" onclick="showPage('register')">Get Started</button>
+    </div>
+
+    <footer data-i18n="footer">© 2026 SafeKey | Digital Emergency Card</footer>
+</section>
+
+<section id="register" class="page">
+    <div class="auth">
+        <div class="panel">
+            <h2 data-i18n="registerHeading">Create Your Account</h2>
+            <p class="sub" data-i18n="registerSub">Register to create your personal SafeKey emergency profile.</p>
+            <form id="registerForm">
+                <div class="field">
+                    <label for="regName" data-i18n="nameLabel">Full Name *</label>
+                    <input type="text" id="regName" placeholder="Enter your full name" required>
+                </div>
+                <div class="field">
+                    <label for="regEmail" data-i18n="emailLabel">Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="field">
+                    <label for="regPassword" data-i18n="passwordLabel">Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password" required>
+                </div>
+                <div class="field">
+                    <label for="regConfirm" data-i18n="confirmPasswordLabel">Confirm Password</label>
+                    <input type="password" id="regConfirm" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="btn primary full" data-i18n="register">Register</button>
+                <div id="registerStatus" class="status"></div>
+            </form>
+            <div class="switch"><span data-i18n="haveAccount">Already have an account?</span> <button class="textbtn" data-i18n="login" onclick="showPage('login')">Log in</button></div>
+        </div>
+    </div>
+</section>
+
+<section id="login" class="page">
+    <div class="auth">
+        <div class="panel">
+            <h2 data-i18n="loginHeading">Welcome Back</h2>
+            <p class="sub" data-i18n="loginSub">Log in to access your SafeKey dashboard.</p>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="loginEmail" data-i18n="emailLabel">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="field">
+                    <label for="loginPassword" data-i18n="passwordLabel">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn primary full" data-i18n="login">Log in</button>
+                <div id="loginStatus" class="status"></div>
+            </form>
+            <div class="switch"><span data-i18n="noAccount">New to SafeKey?</span> <button class="textbtn" data-i18n="createAccountLink" onclick="showPage('register')">Create an account</button></div>
+        </div>
+    </div>
+</section>
+
+<section id="dashboard" class="page">
+    <div class="dashboard">
+        <div class="dashhead">
+            <div>
+                <h1 data-i18n="dashTitle">SafeKey Dashboard</h1>
+                <p id="activeUserLabel" data-i18n="dashSub">Manage your digital emergency profile.</p>
+            </div>
+            <div class="dash-tools">
+                <button type="button" class="btn secondary" onclick="openTab('emergency', document.querySelector('.sidebtn[data-tab=emergency]'))">Emergency Quick View</button>
+                <button class="btn danger" data-i18n="logout" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="dashlayout">
+            <aside class="sidebar">
+                <button class="sidebtn active" data-tab="patient" data-i18n="tabPatient" onclick="openTab('patient',this)">👤 Patient Profile</button>
+                <button class="sidebtn" data-tab="medical" data-i18n="tabMedical" onclick="openTab('medical',this)">✚ Medical Information</button>
+                <button class="sidebtn" data-tab="contacts" data-i18n="tabContacts" onclick="openTab('contacts',this)">☎ Emergency Contacts</button>
+                <button class="sidebtn" data-tab="instructions" data-i18n="tabInstructions" onclick="openTab('instructions',this)">▤ Emergency Instructions</button>
+                <button class="sidebtn" data-tab="provider" data-i18n="tabProvider" onclick="openTab('provider',this)">⚕ Healthcare Provider</button>
+                <button class="sidebtn" data-tab="documents" data-i18n="tabDocs" onclick="openTab('documents',this)">▧ Medical Documents</button>
+                <button class="sidebtn" data-tab="qr" data-i18n="tabQR" onclick="openTab('qr',this)">▦ QR Emergency Card</button>
+                <button class="sidebtn" data-tab="privacy" data-i18n="tabPrivacy" onclick="openTab('privacy',this)">♧ Privacy and Security</button>
+                <button class="sidebtn" data-tab="manage" data-i18n="tabManage" onclick="openTab('manage',this)">⚙ Profile Management</button>
+                <button class="sidebtn" data-tab="emergency" data-i18n="tabEmergency" onclick="openTab('emergency',this)">🚨 Emergency Mode</button>
+            </aside>
+
+            <div class="dashcontent">
+
+                <section id="tab-patient" class="dashpanel active">
+                    <h2 class="paneltitle" data-i18n="tabPatient">Patient Profile</h2>
+                    <p class="paneldesc" data-i18n="profileDesc">Enter the basic details of the person whose emergency card is being created (ideal for kindergarteners and older adults).</p>
+                    <div class="formgrid">
+                        <div class="field">
+                            <label for="patientName" data-i18n="nameLabel">Full Name *</label>
+                            <div class="field-row"><input id="patientName" placeholder="Enter full name"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="patientAge" data-i18n="ageLabel">Age</label>
+                            <div class="field-row"><input id="patientAge" type="number" min="1" max="120" placeholder="Enter age"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="patientBlood" data-i18n="bloodLabel">Blood Group</label>
+                            <div class="field-row">
+                                <select id="patientBlood">
+                                    <option value="">Select blood group</option>
+                                    <option>A+</option><option>A-</option>
+                                    <option>B+</option><option>B-</option>
+                                    <option>AB+</option><option>AB-</option>
+                                    <option>O+</option><option>O-</option>
+                                    <option>Unknown</option>
+                                </select>
+                                <button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button>
+                            </div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="patientCity" data-i18n="cityLabel">City</label>
+                            <div class="field-row"><input id="patientCity" placeholder="Enter city"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveProfile" onclick="saveProfile()">Save Patient Profile</button>
+                    <div id="saveStatus" class="status"></div>
+                </section>
+
+                <section id="tab-medical" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabMedical">Medical Information</h2>
+                    <p class="paneldesc" data-i18n="medicalDesc">Add relevant health information that you choose to share.</p>
+                    <div class="field">
+                        <label for="medicalConditions" data-i18n="conditionsLabel">Medical Conditions</label>
+                        <div class="field-row"><textarea id="medicalConditions" placeholder="Enter relevant medical conditions"></textarea><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                        <div class="field-status"></div>
+                    </div>
+                    <div class="field">
+                        <label for="medicalAllergies" data-i18n="allergiesLabel">Allergies</label>
+                        <div class="field-row"><textarea id="medicalAllergies" placeholder="Enter allergies or None"></textarea><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                        <div class="field-status"></div>
+                    </div>
+                    <div class="field">
+                        <label for="medicalMedication" data-i18n="medicationLabel">Current Medication / Notes</label>
+                        <div class="field-row"><textarea id="medicalMedication" placeholder="Medication name and important notes, if applicable"></textarea><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                        <div class="field-status"></div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveMedical" onclick="saveProfile()">Save Medical Information</button>
+                    <div id="medicalStatus" class="status"></div>
+                </section>
+
+                <section id="tab-contacts" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabContacts">Emergency Contacts</h2>
+                    <p class="paneldesc" data-i18n="contactsDesc">Add trusted people who may be contacted in an emergency.</p>
+                    <div class="formgrid">
+                        <div class="field">
+                            <label for="contact1Name" data-i18n="contactNameLabel">Contact Name</label>
+                            <div class="field-row"><input id="contact1Name" placeholder="Full name"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="contact1Relation" data-i18n="relationLabel">Relationship</label>
+                            <div class="field-row"><input id="contact1Relation" placeholder="Parent / Guardian / etc."><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field span2">
+                            <label for="contact1Phone" data-i18n="phoneLabel">Phone Number *</label>
+                            <div class="field-row"><input id="contact1Phone" type="tel" placeholder="Contact number"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="contact2Name" data-i18n="contact2NameLabel">Second Contact (optional)</label>
+                            <div class="field-row"><input id="contact2Name" placeholder="Full name"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="contact2Phone" data-i18n="contact2PhoneLabel">Second Contact Number</label>
+                            <div class="field-row"><input id="contact2Phone" type="tel" placeholder="Contact number"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveContacts" onclick="saveProfile()">Save Contacts</button>
+                    <div id="contactsStatus" class="status"></div>
+                </section>
+
+                <section id="tab-instructions" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabInstructions">Emergency Instructions</h2>
+                    <p class="paneldesc" data-i18n="instructionsDesc">Add short, clear information that may help a responder. Do not replace professional medical advice.</p>
+                    <div class="field">
+                        <label for="emergencyInstructions" data-i18n="instructionsLabel">Instructions / Support Needs</label>
+                        <div class="field-row"><textarea id="emergencyInstructions" placeholder="Important instructions, communication needs, or where prescribed medication is kept"></textarea><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                        <div class="field-status"></div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveInstructions" onclick="saveProfile()">Save Instructions</button>
+                    <div id="instructionsStatus" class="status"></div>
+                </section>
+
+                <section id="tab-provider" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabProvider">Healthcare Provider Details</h2>
+                    <p class="paneldesc" data-i18n="providerDesc">Optional details for a doctor, clinic, or healthcare provider.</p>
+                    <div class="formgrid">
+                        <div class="field">
+                            <label for="providerName" data-i18n="providerNameLabel">Provider / Doctor Name</label>
+                            <div class="field-row"><input id="providerName" placeholder="Name"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="providerPhone" data-i18n="phoneLabel">Contact Number</label>
+                            <div class="field-row"><input id="providerPhone" type="tel" placeholder="Phone number"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="providerAddress" data-i18n="providerAddressLabel">Doctor Address</label>
+                            <div class="field-row"><input id="providerAddress" placeholder="Doctor clinic address"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field">
+                            <label for="hospitalPhone" data-i18n="hospitalPhoneLabel">Hospital Number</label>
+                            <div class="field-row"><input id="hospitalPhone" type="tel" placeholder="Hospital contact number"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                        <div class="field span2">
+                            <label for="providerClinic" data-i18n="clinicLabel">Clinic / Hospital</label>
+                            <div class="field-row"><input id="providerClinic" placeholder="Clinic or hospital name"><button type="button" class="btn secondary" data-i18n="saveBtn" onclick="saveField(this)">Save</button></div>
+                            <div class="field-status"></div>
+                        </div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveProvider" onclick="saveProfile()">Save Provider Details</button>
+                    <div id="providerStatus" class="status"></div>
+                </section>
+
+                <section id="tab-documents" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabDocs">Medical Documents</h2>
+                    <p class="paneldesc" data-i18n="docsDesc">Choose files to attach to your emergency profile.</p>
+                    <div class="filebox">
+                        <label for="medicalFiles" data-i18n="selectDocsLabel">Select documents (PDF or image)</label>
+                        <input id="medicalFiles" type="file" accept=".pdf,image/*" multiple>
+                        <div class="filelist" id="fileList" data-i18n="noFiles">No files selected.</div>
+                    </div>
+                    <button class="btn primary" data-i18n="saveAndGenerateQR" onclick="saveProfile({ stayOnTab: false })">Save &amp; Generate QR Code</button>
+                    <div id="documentsStatus" class="status"></div>
+                    <div class="notice" data-i18n="docsNotice">Documents are listed on your emergency card; ensure storage permissions match your deployment.</div>
+                </section>
+
+                <section id="tab-qr" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabQR">QR Emergency Card</h2>
+                    <p class="paneldesc" data-i18n="qrDesc">Scan this QR code with any phone camera to view the saved emergency details offline.</p>
+                    <div class="qrwrap">
+                        <div class="qrpanel">
+                            <strong data-i18n="qrLabel">SafeKey QR</strong>
+                            <div id="dashboardQR"></div>
+                            <button type="button" class="btn primary full" data-i18n="downloadQR" onclick="downloadQRCode()">Download QR (PNG)</button>
+                            <button type="button" class="btn secondary full" data-i18n="printCard" onclick="printCard()">Print Card</button>
+                            <div class="print-medical-note">For medical &amp; emergency response use only. Do not misuse or redistribute personal health data.</div>
+                        </div>
+                        <div class="qr-verify-box">
+                            <h3>Check All Saved Information</h3>
+                            <p class="qr-verify-sub">Review every field below before printing or sharing your QR code. If anything needs fixing, click Edit Profile.</p>
+                            <div id="qrInfoGrid" class="verify-grid"></div>
+                            <button type="button" class="btn secondary" style="margin-top:14px" onclick="openTab('patient',document.querySelector('[data-tab=patient]'))">Edit Profile</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-privacy" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabPrivacy">Privacy and Security</h2>
+                    <p class="paneldesc" data-i18n="privacyPanelDesc">SafeKey makes sharing intentional and controlled for children and seniors.</p>
+                    <ul style="color:#60778a;line-height:1.9">
+                        <li data-i18n="priv1">Share only information you choose and have permission to use.</li>
+                        <li data-i18n="priv2">Offline QR cards embed your saved emergency details directly.</li>
+                        <li data-i18n="priv3">Use authenticated sessions and HTTPS in production.</li>
+                        <li data-i18n="priv4">Update your profile anytime and regenerate the QR card.</li>
+                        <li data-i18n="priv5">Changes save locally in browser storage for this demo.</li>
+                    </ul>
+                </section>
+
+                <section id="tab-manage" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabManage">Profile Management</h2>
+                    <p class="paneldesc" data-i18n="manageDesc">Review your session and manage your saved profile.</p>
+                    <div class="notice" data-i18n="manageNotice">Saved changes update your local profile immediately.</div>
+                    <button type="button" class="btn secondary" data-i18n="returnHome" onclick="showPage('home')">Return to Home</button>
+                    <button type="button" class="btn danger" data-i18n="logout" onclick="logout()">Sign out</button>
+                </section>
+
+                <section id="tab-emergency" class="dashpanel">
+                    <h2 class="paneltitle" data-i18n="tabEmergency">Emergency Mode</h2>
+                    <p class="paneldesc" data-i18n="emergencyDesc">Quick responder summary of your saved emergency profile.</p>
+                    <div class="emergency">
+                        <h3 data-i18n="emergencyQuickTitle">🚨 Emergency Quick View</h3>
+                        <div id="emergencySummary" class="summary-list">Complete your profile to display selected details here.</div>
+                        <p data-i18n="emergencyDisclaimer">If someone needs urgent help, contact local emergency services. SafeKey is an information card, not an emergency service.</p>
+                        <button type="button" class="btn primary" data-i18n="printQuick" onclick="window.print()">Print Quick View</button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+    <footer data-i18n="footer">© 2026 SafeKey | Digital Emergency Card</footer>
+</section>
+
+</main>
+
+<script>
+const STORAGE_USERS_KEY = "safekey_users_v1";
+const STORAGE_SESSION_KEY = "safekey_session_v1";
+const STORAGE_LANG_KEY = "safekey_lang_v1";
+
+const TRANSLATIONS = {
+    en: {
+        pageTitle: "SafeKey | Digital Emergency Card",
+        home: "Home", howItWorks: "How it works", features: "Features",
+        login: "Log in", register: "Register", logout: "Sign Out",
+        eyebrow: "✦ BE PREPARED. STAY CONNECTED.",
+        heroTitleMain: "Help can start with a simple", heroTitleAccent: "scan.",
+        heroDesc: "SafeKey is a digital emergency card designed especially for kindergartens, young children, and older adults so responders can quickly find user-approved details when family members are not nearby.",
+        createSafeKey: "Create your SafeKey →", alreadyRegistered: "Already registered? Log in",
+        trustLine: "✓ Easy to access  ·  ✓ User-controlled details  ·  ✓ QR-based",
+        cardBadge: "SAFEKEY • EMERGENCY CARD", cardTitle: "Emergency Profile",
+        cardDesc: "Medical notes and trusted contacts, organized in one place.", qrAccess: "▦ QR ACCESS",
+        howHeading: "How SafeKey Works", howSub: "Three simple steps to create a digital emergency card.",
+        step1Title: "Create an Account", step1Desc: "Register or log in to access your SafeKey dashboard.",
+        step2Title: "Add Information", step2Desc: "Enter important medical details and trusted emergency contacts.",
+        step3Title: "Generate QR Code", step3Desc: "Create a QR-based emergency card for quick access.",
+        featuresHeading: "What SafeKey Includes", featuresSub: "Important information organized in one simple digital profile.",
+        feat1Title: "Medical Information", feat1Desc: "Record medical conditions, allergies and medication notes.",
+        feat2Title: "Emergency Contacts", feat2Desc: "Keep trusted contact details together in one place.",
+        feat3Title: "QR Emergency Card", feat3Desc: "Use a QR code as a quick entry point to the emergency profile.",
+        whoHeading: "Built for Kindergartens & Older Adults",
+        whoSub: "SafeKey is made to keep essential, user-approved emergency details ready when young children or older adults cannot explain them in a stressful moment.",
+        kidsTitle: "Kindergartens & Young Kids",
+        kidsDesc: "Helps teachers and caregivers check allergies, authorized pickup notes, and parent phone numbers right away.",
+        olderTitle: "Older Adults & Seniors",
+        olderDesc: "Keeps blood group, medications, mobility or memory support notes, and doctor contacts easy to scan.",
+        purposeTitle: "Fast Responder Access",
+        purposeDesc: "One QR card points responders to the latest saved profile without reprinting the card after edits.",
+        privacyTitle: "Your information matters.",
+        privacyDesc: "SafeKey is designed around user-controlled information for kindergarteners and older people. Only share details you choose and have permission to use.",
+        getStarted: "Get Started",
+        registerHeading: "Create Your Account", registerSub: "Register to create your personal SafeKey emergency profile.",
+        loginHeading: "Welcome Back", loginSub: "Log in to access your SafeKey dashboard.",
+        nameLabel: "Full Name *", emailLabel: "Email Address", passwordLabel: "Password",
+        confirmPasswordLabel: "Confirm Password", haveAccount: "Already have an account?",
+        noAccount: "New to SafeKey?", createAccountLink: "Create an account",
+        dashTitle: "SafeKey Dashboard", dashSub: "Manage your digital emergency profile.",
+        tabPatient: "👤 Patient Profile", tabMedical: "✚ Medical Information",
+        tabContacts: "☎ Emergency Contacts", tabInstructions: "▤ Emergency Instructions",
+        tabProvider: "⚕ Healthcare Provider", tabDocs: "▧ Medical Documents",
+        tabQR: "▦ QR Emergency Card", tabPrivacy: "♧ Privacy and Security",
+        tabManage: "⚙ Profile Management", tabEmergency: "🚨 Emergency Mode",
+        profileDesc: "Enter the basic details of the person whose emergency card is being created (ideal for kindergarteners and older adults).",
+        ageLabel: "Age", bloodLabel: "Blood Group", cityLabel: "City", saveBtn: "Save",
+        saveProfile: "Save Patient Profile",
+        medicalDesc: "Add relevant health information that you choose to share.",
+        conditionsLabel: "Medical Conditions", allergiesLabel: "Allergies",
+        medicationLabel: "Current Medication / Notes", saveMedical: "Save Medical Information",
+        contactsDesc: "Add trusted people who may be contacted in an emergency.",
+        contactNameLabel: "Contact Name", relationLabel: "Relationship", phoneLabel: "Phone Number *",
+        contact2NameLabel: "Second Contact (optional)", contact2PhoneLabel: "Second Contact Number",
+        saveContacts: "Save Contacts",
+        instructionsDesc: "Add short, clear information that may help a responder. Do not replace professional medical advice.",
+        instructionsLabel: "Instructions / Support Needs", saveInstructions: "Save Instructions",
+        providerDesc: "Optional details for a doctor, clinic, or healthcare provider.",
+        providerNameLabel: "Provider / Doctor Name", providerAddressLabel: "Doctor Address",
+        hospitalPhoneLabel: "Hospital Number", clinicLabel: "Clinic / Hospital",
+        saveProvider: "Save Provider Details",
+        docsDesc: "Choose files to attach to your emergency profile.",
+        selectDocsLabel: "Select documents (PDF or image)", noFiles: "No files selected.",
+        docsNotice: "Documents are listed on your emergency card; ensure storage permissions match your deployment.",
+        saveAndGenerateQR: "Save & Generate QR Code",
+        qrLabel: "SafeKey QR", qrDesc: "Scan this QR code with any phone camera to view the saved emergency details offline.",
+        downloadQR: "Download QR (PNG)", printCard: "Print Card",
+        privacyPanelDesc: "SafeKey makes sharing intentional and controlled for children and seniors.",
+        priv1: "Share only information you choose and have permission to use.",
+        priv2: "Offline QR cards embed your saved emergency details directly.",
+        priv3: "Use authenticated sessions and HTTPS in production.",
+        priv4: "Update your profile anytime and regenerate the QR card.",
+        priv5: "Changes save locally in browser storage for this demo.",
+        manageDesc: "Review your session and manage your saved profile.",
+        manageNotice: "Saved changes update your local profile immediately.",
+        returnHome: "Return to Home",
+        emergencyDesc: "Quick responder summary of your saved emergency profile.",
+        emergencyQuickTitle: "🚨 Emergency Quick View",
+        emergencyEmpty: "Complete your profile to display selected details here.",
+        emergencyDisclaimer: "If someone needs urgent help, contact local emergency services. SafeKey is an information card, not an emergency service.",
+        printQuick: "Print Quick View",
+        footer: "© 2026 SafeKey | Digital Emergency Card"
+    },
+    hi: {
+        pageTitle: "SafeKey | डिजिटल इमरजेंसी कार्ड",
+        home: "होम", howItWorks: "यह कैसे काम करता है", features: "विशेषताएं",
+        login: "लॉग इन", register: "रजिस्टर", logout: "साइन आउट",
+        eyebrow: "✦ तैयार रहें। जुड़े रहें।",
+        heroTitleMain: "मदत एक साधारण", heroTitleAccent: "स्कैन से शुरू हो सकती है।",
+        heroDesc: "SafeKey एक डिजिटल इमरजेंसी कार्ड है जो खासतौर पर किंडरगार्टन के बच्चों और बुजुर्गों के लिए बनाया गया है।",
+        createSafeKey: "अपना SafeKey बनाएं →", alreadyRegistered: "पहले से पंजीकृत हैं? लॉग इन करें",
+        trustLine: "✓ आसान पहुंच  ·  ✓ यूज़र-नियंत्रित विवरण  ·  ✓ QR आधारित",
+        cardBadge: "SAFEKEY • इमरजेंसी कार्ड", cardTitle: "इमरजेंसी प्रोफ़ाइल",
+        cardDesc: "मेडिकल नोट्स और भरोसेमंद संपर्क एक जगह।", qrAccess: "▦ QR एक्सेस",
+        howHeading: "SafeKey कैसे काम करता है", howSub: "डिजिटल इमरजेंसी कार्ड बनाने के तीन आसान चरण।",
+        step1Title: "अकाउंट बनाएं", step1Desc: "डैशबोर्ड खोलने के लिए रजिस्टर या लॉग इन करें।",
+        step2Title: "जानकारी जोड़ें", step2Desc: "महत्वपूर्ण मेडिकल विवरण और भरोसेमंद संपर्क दर्ज करें।",
+        step3Title: "QR कोड बनाएं", step3Desc: "त्वरित उपयोग के लिए QR कार्ड बनाएं।",
+        featuresHeading: "SafeKey में क्या शामिल है", featuresSub: "एक सरल डिजिटल प्रोफ़ाइल में व्यवस्थित जानकारी।",
+        feat1Title: "मेडिकल जानकारी", feat1Desc: "बीमारियां, एलर्जी और दवाइयों के नोट्स दर्ज करें।",
+        feat2Title: "इमरजेंसी संपर्क", feat2Desc: "भरोसेमंद संपर्क विवरण एक जगह रखें।",
+        feat3Title: "QR इमरजेंसी कार्ड", feat3Desc: "इमरजेंसी प्रोफ़ाइल खोलने के लिए QR कोड का उपयोग करें।",
+        whoHeading: "किंडरगार्टन और बुजुर्गों के लिए बना",
+        whoSub: "आपातकाल में बच्चों और बुजुर्गों की ज़रूरी जानकारी तुरंत उपलब्ध रखने के लिए।",
+        kidsTitle: "किंडरगार्टन और बच्चे",
+        kidsDesc: "शिक्षकों और देखभाल करने वालों को एलर्जी, पिकअप नोट्स और माता-पिता के नंबर तुरंत मिलते हैं।",
+        olderTitle: "बुजुर्ग और वरिष्ठ नागरिक",
+        olderDesc: "ब्लड ग्रुप, दवाइयां, सहारे के नोट्स और डॉक्टर के संपर्क आसानी से दिखते हैं।",
+        purposeTitle: "तेज़ QR पहुंच",
+        purposeDesc: "जानकारी बदलने पर भी QR कार्ड वही रहता है।",
+        privacyTitle: "आपकी जानकारी महत्वपूर्ण है।",
+        privacyDesc: "SafeKey किंडरगार्टन और बुजुर्गों की यूज़र-नियंत्रित जानकारी पर आधारित है।",
+        getStarted: "शुरू करें",
+        saveBtn: "सहेजें",
+        providerAddressLabel: "डॉक्टर का पता",
+        hospitalPhoneLabel: "अस्पताल नंबर",
+        footer: "© 2026 SafeKey | डिजिटल इमरजेंसी कार्ड"
+    },
+    mr: {
+        pageTitle: "SafeKey | डिजिटल आपत्कालीन कार्ड",
+        home: "मुख्यपृष्ठ", howItWorks: "हे कसे कार्य करते", features: "वैशिष्ट्ये",
+        login: "लॉग इन", register: "नोंदणी", logout: "साइन आउट",
+        eyebrow: "✦ तयार राहा. जोडलेले राहा.",
+        heroTitleMain: "मदत एका सोप्या", heroTitleAccent: "स्कॅनने सुरू होऊ शकते.",
+        heroDesc: "SafeKey हे डिजिटल आपत्कालीन कार्ड खास किंडरगार्टन मुले आणि ज्येष्ठ नागरिकांसाठी तयार केले आहे.",
+        createSafeKey: "तुमचे SafeKey तयार करा →", alreadyRegistered: "आधीच नोंदणी केली आहे? लॉग इन करा",
+        trustLine: "✓ सहज उपलब्ध  ·  ✓ वापरकर्ता-नियंत्रित माहिती  ·  ✓ QR आधारित",
+        cardBadge: "SAFEKEY • आपत्कालीन कार्ड", cardTitle: "आपत्कालीन प्रोफाइल",
+        cardDesc: "वैद्यकीय नोंदी आणि विश्वासार्ह संपर्क एकाच ठिकाणी.", qrAccess: "▦ QR प्रवेश",
+        howHeading: "SafeKey कसे कार्य करते", howSub: "डिजिटल आपत्कालीन कार्ड तयार करण्याचे तीन सोपे टप्पे.",
+        step1Title: "खाते तयार करा", step1Desc: "डॅशबोर्ड उघडण्यासाठी नोंदणी करा किंवा लॉग इन करा.",
+        step2Title: "माहिती जोडा", step2Desc: "महत्त्वाची वैद्यकीय माहिती आणि विश्वासार्ह संपर्क भरा.",
+        step3Title: "QR कोड तयार करा", step3Desc: "त्वरित वापरासाठी QR कार्ड तयार करा.",
+        featuresHeading: "SafeKey मध्ये काय आहे", featuresSub: "एका सोप्या डिजिटल प्रोफाइलमध्ये माहिती.",
+        feat1Title: "वैद्यकीय माहिती", feat1Desc: "आजार, ॲलर्जी आणि औषधांच्या नोंदी ठेवा.",
+        feat2Title: "आपत्कालीन संपर्क", feat2Desc: "विश्वासार्ह संपर्क एकाच ठिकाणी ठेवा.",
+        feat3Title: "QR आपत्कालीन कार्ड", feat3Desc: "आपत्कालीन प्रोफाइलसाठी QR कोड वापरा.",
+        whoHeading: "किंडरगार्टन आणि ज्येष्ठांसाठी खास",
+        whoSub: "आपत्कालीन वेळी मुलांची आणि ज्येष्ठांची आवश्यक माहिती पटकन उपलब्ध होण्यासाठी.",
+        kidsTitle: "किंडरगार्टन आणि लहान मुले",
+        kidsDesc: "शिक्षक आणि पालकांना ॲलर्जी, पिकअप नोंदी आणि संपर्क क्रमांक लगेच मिळतात.",
+        olderTitle: "ज्येष्ठ नागरिक",
+        olderDesc: "रक्तगट, औषधे, मदतीच्या नोंदी आणि डॉक्टरांचे संपर्क सहज वाचता येतात.",
+        purposeTitle: "जलद QR प्रवेश",
+        purposeDesc: "माहिती बदलल्यानंतरही QR कार्ड बदलत नाही.",
+        privacyTitle: "तुमची माहिती महत्त्वाची आहे.",
+        privacyDesc: "SafeKey किंडरगार्टन आणि ज्येष्ठांसाठी वापरकर्ता-नियंत्रित माहितीवर आधारित आहे.",
+        getStarted: "सुरू करा",
+        saveBtn: "जतन करा",
+        providerAddressLabel: "डॉक्टरांचा पत्ता",
+        hospitalPhoneLabel: "रुग्णालय क्रमांक",
+        footer: "© 2026 SafeKey | डिजिटल आपत्कालीन कार्ड"
+    }
+};
+
+const PROFILE_FIELDS = [
+    "patientName", "patientAge", "patientBlood", "patientCity",
+    "medicalConditions", "medicalAllergies", "medicalMedication",
+    "contact1Name", "contact1Relation", "contact1Phone", "contact2Name", "contact2Phone",
+    "emergencyInstructions",
+    "providerName", "providerPhone", "providerAddress", "hospitalPhone", "providerClinic"
+];
+
+const FIELD_LABELS = [
+    ["patientName", "Full Name", false],
+    ["patientAge", "Age", false],
+    ["patientBlood", "Blood Group", false],
+    ["patientCity", "City", false],
+    ["medicalAllergies", "Allergies", false],
+    ["medicalConditions", "Medical Conditions", false],
+    ["medicalMedication", "Current Medication", true],
+    ["contact1Name", "Primary Contact", false],
+    ["contact1Relation", "Relationship", false],
+    ["contact1Phone", "Primary Phone", false],
+    ["contact2Name", "Second Contact", false],
+    ["contact2Phone", "Second Phone", false],
+    ["providerName", "Doctor / Provider", false],
+    ["providerPhone", "Doctor Phone", false],
+    ["providerClinic", "Clinic / Hospital", false],
+    ["hospitalPhone", "Hospital Phone", false],
+    ["providerAddress", "Doctor Address", true],
+    ["emergencyInstructions", "Emergency Instructions", true]
+];
+
+function getUsers() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "{}");
+    } catch {
+        return {};
+    }
+}
+
+function saveUsers(users) {
+    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+}
+
+function setLanguage(lang) {
+    const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+    localStorage.setItem(STORAGE_LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    const sel = document.getElementById("langSelect");
+    if (sel) sel.value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+}
+
+function showPage(pageId, anchorSelector = "") {
+    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+    const target = document.getElementById(pageId) || document.getElementById("home");
+    if (target) target.classList.add("active");
+
+    if (anchorSelector) {
+        const anchor = document.querySelector(anchorSelector);
+        if (anchor) {
+            anchor.scrollIntoView({ behavior: "smooth" });
+            return;
+        }
+    }
+    if (pageId === "dashboard") {
+        renderEmergencySummary();
+        renderQRVerificationGrid();
+        makeQR();
+    }
+    window.scrollTo(0, 0);
+}
+
+function openTab(tabName, btn) {
+    document.querySelectorAll(".dashpanel").forEach((panel) => panel.classList.remove("active"));
+    const activePanel = document.getElementById("tab-" + tabName);
+    if (activePanel) activePanel.classList.add("active");
+
+    document.querySelectorAll(".sidebtn").forEach((b) => b.classList.remove("active"));
+    const activeBtn = btn || document.querySelector(`.sidebtn[data-tab="${tabName}"]`);
+    if (activeBtn) activeBtn.classList.add("active");
+
+    if (tabName === "qr") {
+        renderQRVerificationGrid();
+        makeQR();
+    }
+    if (tabName === "emergency") renderEmergencySummary();
+}
+
+function setHeaderLoggedIn(email) {
+    const actions = document.getElementById("headerActions");
+    const userLabel = document.getElementById("activeUserLabel");
+    if (!actions) return;
+
+    const langSelect = document.getElementById("langSelect");
+    actions.innerHTML = "";
+    if (langSelect) actions.appendChild(langSelect);
+
+    if (email) {
+        const users = getUsers();
+        const displayName = users[email]?.name || email;
+        if (userLabel) userLabel.textContent = `Signed in as ${displayName} (${email})`;
+
+        const dashBtn = document.createElement("button");
+        dashBtn.type = "button";
+        dashBtn.className = "btn primary";
+        dashBtn.textContent = "Dashboard";
+        dashBtn.onclick = () => showPage("dashboard");
+
+        const outBtn = document.createElement("button");
+        outBtn.type = "button";
+        outBtn.className = "btn danger";
+        outBtn.textContent = "Sign Out";
+        outBtn.onclick = logout;
+
+        actions.append(dashBtn, outBtn);
+    } else {
+        if (userLabel) userLabel.textContent = "Manage your digital emergency profile.";
+
+        const loginBtn = document.createElement("button");
+        loginBtn.type = "button";
+        loginBtn.className = "btn secondary";
+        loginBtn.textContent = "Log in";
+        loginBtn.onclick = () => showPage("login");
+
+        const regBtn = document.createElement("button");
+        regBtn.type = "button";
+        regBtn.className = "btn primary";
+        regBtn.textContent = "Register";
+        regBtn.onclick = () => showPage("register");
+
+        actions.append(loginBtn, regBtn);
+    }
+}
+
+function logout() {
+    localStorage.removeItem(STORAGE_SESSION_KEY);
+    setHeaderLoggedIn(null);
+    showPage("login");
+}
+
+function clearProfileInputs() {
+    PROFILE_FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+}
+
+function loadProfile(email) {
+    clearProfileInputs();
+    const users = getUsers();
+    const profile = users[email]?.profile || {};
+    PROFILE_FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && profile[id] !== undefined) el.value = profile[id];
+    });
+    renderEmergencySummary();
+    renderQRVerificationGrid();
+}
+
+function saveProfile(opts = {}) {
+    const email = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (!email) return;
+    const users = getUsers();
+    if (!users[email]) return;
+
+    const profile = {};
+    PROFILE_FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) profile[id] = el.value;
+    });
+    users[email].profile = profile;
+    saveUsers(users);
+
+    ["saveStatus", "medicalStatus", "contactsStatus", "instructionsStatus", "providerStatus", "documentsStatus"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.remove("error");
+            el.textContent = "Saved.";
+        }
+    });
+
+    renderEmergencySummary();
+    renderQRVerificationGrid();
+    makeQR();
+
+    if (opts.stayOnTab === false) {
+        openTab("qr", document.querySelector('[data-tab="qr"]'));
+    }
+}
+
+function saveField(btn) {
+    const field = btn.closest(".field");
+    saveProfile();
+    const st = field?.querySelector(".field-status");
+    if (st) st.textContent = "Saved";
+}
+
+function collectSummaryLines() {
+    const val = (id) => (document.getElementById(id)?.value || "").trim();
+    return [
+        val("patientName") && `Name: ${val("patientName")}`,
+        val("patientAge") && `Age: ${val("patientAge")}`,
+        val("patientBlood") && `Blood: ${val("patientBlood")}`,
+        val("patientCity") && `City: ${val("patientCity")}`,
+        val("medicalAllergies") && `Allergies: ${val("medicalAllergies")}`,
+        val("medicalConditions") && `Conditions: ${val("medicalConditions")}`,
+        val("medicalMedication") && `Meds: ${val("medicalMedication")}`,
+        (val("contact1Name") || val("contact1Phone")) && `Contact 1: ${val("contact1Name")} ${val("contact1Phone")}`.trim(),
+        (val("contact2Name") || val("contact2Phone")) && `Contact 2: ${val("contact2Name")} ${val("contact2Phone")}`.trim(),
+        val("providerName") && `Doctor: ${val("providerName")} ${val("providerPhone")}`.trim(),
+        val("providerClinic") && `Clinic: ${val("providerClinic")}`,
+        val("hospitalPhone") && `Hospital: ${val("hospitalPhone")}`,
+        val("providerAddress") && `Address: ${val("providerAddress")}`,
+        val("emergencyInstructions") && `Notes: ${val("emergencyInstructions")}`
+    ].filter(Boolean);
+}
+
+function renderQRVerificationGrid() {
+    const grid = document.getElementById("qrInfoGrid");
+    if (!grid) return;
+
+    const files = Array.from(document.getElementById("medicalFiles")?.files || []).map((f) => f.name);
+    const items = FIELD_LABELS.map(([id, label, span2]) => {
+        const value = (document.getElementById(id)?.value || "").trim() || "Not provided";
+        return `<div class="verify-item${span2 ? " span2" : ""}">
+            <div class="verify-label">${escapeHtml(label)}</div>
+            <div class="verify-value">${escapeHtml(value)}</div>
+        </div>`;
+    });
+
+    items.push(`<div class="verify-item span2">
+        <div class="verify-label">Attached Documents</div>
+        <div class="verify-value">${escapeHtml(files.length ? files.join(", ") : "No files selected")}</div>
+    </div>`);
+
+    grid.innerHTML = items.join("");
+}
+
+function renderEmergencySummary() {
+    const summaryEl = document.getElementById("emergencySummary");
+    if (!summaryEl) return;
+    const rows = collectSummaryLines();
+    summaryEl.innerHTML = rows.length
+        ? rows.map((line) => `<div>${escapeHtml(line)}</div>`).join("")
+        : "Complete your profile to display selected details here.";
+}
+
+function escapeHtml(str) {
+    return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
+
+function buildQRPayload() {
+    const lines = collectSummaryLines();
+    let payload = lines.length ? `SAFEKEY\n${lines.join("\n")}` : "SAFEKEY EMERGENCY CARD";
+    if (payload.length > 700) {
+        payload = payload.slice(0, 697) + "...";
+    }
+    return payload;
+}
+
+function makeQR() {
+    const box = document.getElementById("dashboardQR");
+    if (!box) return;
+    box.innerHTML = "";
+
+    if (typeof QRCode === "undefined") {
+        box.textContent = "QR library unavailable.";
+        return;
+    }
+
+    const payload = buildQRPayload();
+    try {
+        new QRCode(box, {
+            text: payload,
+            width: 190,
+            height: 190,
+            correctLevel: QRCode.CorrectLevel.L
+        });
+    } catch {
+        new QRCode(box, {
+            text: payload.slice(0, 260),
+            width: 190,
+            height: 190,
+            correctLevel: QRCode.CorrectLevel.L
+        });
+    }
+}
+
+function downloadQRCode() {
+    const canvas = document.querySelector("#dashboardQR canvas");
+    const img = document.querySelector("#dashboardQR img");
+    const src = canvas ? canvas.toDataURL("image/png") : img?.src;
+    if (!src) return;
+    const a = document.createElement("a");
+    a.href = src;
+    a.download = "safekey-qr.png";
+    a.click();
+}
+
+function printCard() {
+    renderQRVerificationGrid();
+    makeQR();
+    document.body.classList.add("printing-card");
+    const cleanup = () => {
+        document.body.classList.remove("printing-card");
+        window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+}
+
+function completeLogin(email) {
+    localStorage.setItem(STORAGE_SESSION_KEY, email);
+    setHeaderLoggedIn(email);
+    loadProfile(email);
+    openTab("patient", document.querySelector('.sidebtn[data-tab="patient"]'));
+    showPage("dashboard");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    setLanguage(localStorage.getItem(STORAGE_LANG_KEY) || "en");
+
+    document.getElementById("medicalFiles")?.addEventListener("change", (e) => {
+        const listEl = document.getElementById("fileList");
+        if (!listEl) return;
+        const files = Array.from(e.target.files || []);
+        listEl.textContent = files.length ? files.map((f) => f.name).join("\n") : "No files selected.";
+        renderQRVerificationGrid();
+    });
+
+    document.getElementById("registerForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const pw = document.getElementById("regPassword").value;
+        const confirm = document.getElementById("regConfirm").value;
+        const status = document.getElementById("registerStatus");
+
+        if (pw !== confirm) {
+            status.classList.add("error");
+            status.textContent = "Passwords do not match.";
+            return;
+        }
+
+        const users = getUsers();
+        if (users[email]) {
+            status.classList.add("error");
+            status.textContent = "Account already exists. Please log in.";
+            return;
+        }
+
+        users[email] = { name, password: pw, profile: { patientName: name } };
+        saveUsers(users);
+        status.classList.remove("error");
+        status.textContent = "Account created. Opening dashboard...";
+        completeLogin(email);
+    });
+
+    document.getElementById("loginForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const pw = document.getElementById("loginPassword").value;
+        const status = document.getElementById("loginStatus");
+
+        const users = getUsers();
+        const user = users[email];
+        if (!user || user.password !== pw) {
+            status.classList.add("error");
+            status.textContent = "Invalid email or password.";
+            return;
+        }
+
+        status.classList.remove("error");
+        status.textContent = "Logged in.";
+        completeLogin(email);
+    });
+
+    const sessionEmail = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (sessionEmail && getUsers()[sessionEmail]) {
+        setHeaderLoggedIn(sessionEmail);
+        loadProfile(sessionEmail);
+    } else {
+        setHeaderLoggedIn(null);
+    }
+});
+</script>
+</body>
+</html>
